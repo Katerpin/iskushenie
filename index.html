@@ -4,42 +4,192 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#160d25">
 <title>Искушение</title>
 <style>
-* { box-sizing: border-box; }
-html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: #160d25;
+*{box-sizing:border-box}
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#10091d;font-family:Arial,sans-serif;color:white
 }
-body {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+body{display:flex;align-items:center;justify-content:center}
+#game{
+ position:relative;
+ width:min(100vw,177.94vh);
+ aspect-ratio:1000/562;
+ background:#170d28;
+ overflow:hidden;
 }
-.game-screen {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+#scene{
+ position:absolute;inset:0;width:100%;height:100%;
+ object-fit:fill;display:block
 }
-.game-screen img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
+.hotspot{
+ position:absolute;border:0;background:transparent;
+ cursor:pointer;border-radius:12px;
+ -webkit-tap-highlight-color:transparent;
+}
+.hotspot:active{background:#ff54ce35;outline:2px solid #ff80df}
+#profile{left:1%;top:1%;width:29%;height:17%}
+#bonus{left:1%;top:20%;width:20%;height:15%}
+#tasks{left:1%;top:36%;width:20%;height:14%}
+#event{left:77%;top:13%;width:22%;height:25%}
+#newbie{left:76%;top:59%;width:22%;height:15%}
+#city{left:1%;top:82%;width:24%;height:17%}
+#wardrobe{left:25%;top:82%;width:20%;height:17%}
+#bar{left:45%;top:82%;width:21%;height:17%}
+#arena{left:66%;top:82%;width:32%;height:17%}
+#settings{left:89%;top:0;width:6%;height:10%}
+#mail{left:95%;top:0;width:5%;height:10%}
+#coins{left:53%;top:0;width:17%;height:11%}
+#diamonds{left:71%;top:0;width:17%;height:11%}
+
+#shade{
+ display:none;position:absolute;inset:0;
+ background:#080411c9;align-items:center;justify-content:center;
+ padding:5%;z-index:5
+}
+#shade.show{display:flex}
+#panel{
+ position:relative;width:min(570px,92%);max-height:90%;
+ overflow:auto;text-align:center;
+ padding:22px 18px 18px;
+ border:2px solid #e6b85e;border-radius:20px;
+ background:linear-gradient(145deg,#32143d,#130d27 75%);
+ box-shadow:0 0 35px #e43ab477,inset 0 0 20px #ffffff0c
+}
+h1{
+ margin:0 35px 8px;color:#ffdb8a;
+ font-family:Georgia,serif;font-size:clamp(20px,4vw,32px)
+}
+#description{color:#eaddec;font-size:clamp(12px,2vw,16px);line-height:1.5}
+#close{
+ position:absolute;right:10px;top:8px;width:34px;height:34px;
+ border:1px solid #e8b95f;border-radius:50%;
+ background:#54234f;color:white;font-size:22px
+}
+.options{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;margin-top:18px
+}
+.option{
+ min-height:48px;border:1px solid #dca8f0;border-radius:12px;
+ color:white;background:linear-gradient(135deg,#71316f,#321943);
+ font-size:clamp(12px,2vw,16px);padding:10px
+}
+.option:active{transform:scale(.97);background:#a33c91}
+.note{font-size:11px;color:#bba8c5;margin-top:16px}
+@media(orientation:portrait){
+ #game{width:100vw}
 }
 </style>
 </head>
 <body>
-<main class="game-screen">
-  <img src="6846AF3F-04AB-4D4C-BC48-0810244F1269.png"
-       alt="Искушение — главный экран">
+<main id="game">
+ <img id="scene"
+ src="6846AF3F-04AB-4D4C-BC48-0810244F1269.png"
+ alt="Главный экран игры Искушение">
+
+ <button class="hotspot" id="profile" aria-label="Профиль"></button>
+ <button class="hotspot" id="bonus" aria-label="Ежедневный бонус"></button>
+ <button class="hotspot" id="tasks" aria-label="Задания"></button>
+ <button class="hotspot" id="event" aria-label="Летний ивент"></button>
+ <button class="hotspot" id="newbie" aria-label="Набор новичка"></button>
+ <button class="hotspot" id="city" aria-label="Город"></button>
+ <button class="hotspot" id="wardrobe" aria-label="Гардероб"></button>
+ <button class="hotspot" id="bar" aria-label="Бар"></button>
+ <button class="hotspot" id="arena" aria-label="Арена"></button>
+ <button class="hotspot" id="settings" aria-label="Настройки"></button>
+ <button class="hotspot" id="mail" aria-label="Сообщения"></button>
+ <button class="hotspot" id="coins" aria-label="Монеты"></button>
+ <button class="hotspot" id="diamonds" aria-label="Алмазы"></button>
+
+ <div id="shade">
+  <section id="panel">
+   <button id="close" aria-label="Закрыть">×</button>
+   <h1 id="heading">Искушение</h1>
+   <div id="description"></div>
+   <div class="options" id="options"></div>
+   <div class="note">Демонстрационная версия. Игровые функции подключаются постепенно.</div>
+  </section>
+ </div>
 </main>
+
+<script>
+const shade=document.getElementById('shade');
+const heading=document.getElementById('heading');
+const description=document.getElementById('description');
+const options=document.getElementById('options');
+
+function openPanel(title,text,buttons=[]){
+ heading.textContent=title;
+ description.textContent=text;
+ options.innerHTML='';
+ buttons.forEach(item=>{
+  const b=document.createElement('button');
+  b.className='option';
+  b.textContent=item.label;
+  b.onclick=()=>item.action?item.action():openPanel(
+   item.label,'Этот раздел появится в следующих обновлениях.',[
+    {label:'Назад',action:()=>openPanel(title,text,buttons)}
+   ]);
+  options.appendChild(b);
+ });
+ shade.classList.add('show');
+}
+function closePanel(){shade.classList.remove('show')}
+document.getElementById('close').onclick=closePanel;
+shade.addEventListener('click',e=>{if(e.target===shade)closePanel()});
+
+document.getElementById('city').onclick=()=>openPanel(
+ 'ГОРОД','Добро пожаловать! Выбери место, которое хочешь посетить.',[
+  {label:'🍸 Бар'},
+  {label:'👗 Салон красоты'},
+  {label:'🏠 Дом'},
+  {label:'🏦 Банк'}
+ ]);
+document.getElementById('wardrobe').onclick=()=>openPanel(
+ 'ГАРДЕРОБ','Здесь будут твои персонажи, одежда и образы.',[
+  {label:'👩 Женский гардероб'},
+  {label:'👔 Мужской гардероб'},
+  {label:'✨ Коллекция'}
+ ]);
+document.getElementById('bar').onclick=()=>openPanel(
+ 'БАР','Место отдыха и подготовки к поединкам.',[
+  {label:'🍹 Коктейли'},
+  {label:'🍓 Фрукты'},
+  {label:'🎒 Мои усиления'}
+ ]);
+document.getElementById('arena').onclick=()=>openPanel(
+ 'АРЕНА','Здесь будут проходить дуэли. Подготовься к первой битве!',[
+  {label:'⚔️ Подготовка к дуэли'},
+  {label:'🏆 Турниры'},
+  {label:'📜 История боёв'}
+ ]);
+document.getElementById('profile').onclick=()=>openPanel(
+ 'ПРОФИЛЬ','Твой игровой профиль. Здесь появятся уровень, опыт, статистика и достижения.',[
+  {label:'🏅 Достижения'},
+  {label:'📊 Статистика'}
+ ]);
+document.getElementById('bonus').onclick=()=>openPanel(
+ 'ЕЖЕДНЕВНЫЙ БОНУС','Здесь будет система ежедневных наград.');
+document.getElementById('tasks').onclick=()=>openPanel(
+ 'ЗАДАНИЯ','Ежедневные и особые задания будут собираться здесь.');
+document.getElementById('event').onclick=()=>openPanel(
+ 'СОБЫТИЯ','Сезонные события, особые задания и редкие награды.');
+document.getElementById('newbie').onclick=()=>openPanel(
+ 'НАБОР НОВИЧКА','Здесь будут отображаться специальные предложения.');
+document.getElementById('settings').onclick=()=>openPanel(
+ 'НАСТРОЙКИ','Настройки игрового интерфейса.',[
+  {label:'🔊 Звук'},
+  {label:'🌐 Язык'},
+  {label:'↩️ Вернуться'}
+ ]);
+document.getElementById('mail').onclick=()=>openPanel(
+ 'СООБЩЕНИЯ','Здесь появятся игровые уведомления и сообщения.');
+document.getElementById('coins').onclick=()=>openPanel(
+ 'МОНЕТЫ','Игровая валюта. Магазин будет подключён позже.');
+document.getElementById('diamonds').onclick=()=>openPanel(
+ 'АЛМАЗЫ','Премиальная валюта. Покупки пока не подключены.');
+</script>
 </body>
 </html>
